@@ -1,5 +1,6 @@
 import AppKit
 @preconcurrency import ApplicationServices
+import CoreGraphics
 import Foundation
 import SimpleTileCore
 import UserNotifications
@@ -53,6 +54,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusMenuItem: NSMenuItem?
     private var openAccessibilityMenuItem: NSMenuItem?
     private var axPollTimer: Timer?
+
+    // Armed-mode state
+    private var stateMachine: ArmedStateMachine?
+    private var eventTap: EventTapController?
 
     var notifier = RealNotifier()
     var config: Config = .default
@@ -159,7 +164,84 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func onTrusted() {
         updateMenubarStatus(trusted: true)
-        // Next task: register hotkey + event tap here
+
+        registerArmHotKey(chord: config.hotkey.arm, notifier: notifier) { [weak self] in
+            self?.onArmHotKey()
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.onScreenParametersChanged() }
+        }
+    }
+
+    private func onArmHotKey() {
+        // Toggle: disarm if already armed.
+        if let machine = stateMachine, machine.isArmed {
+            // Passing non-nil target while armed enters the isArmed branch → disarms + hides HUD.
+            machine.arm(target: TargetContext(screenIndex: 0))
+            eventTap?.stop()
+            eventTap = nil
+            stateMachine = nil
+            return
+        }
+
+        // Resolve the focused window.
+        guard let win = focusedWindow(), let axFrame = windowFrame(win) else {
+            notifier.beep()
+            return
+        }
+
+        let provider = RealScreenProvider()
+        let screenIdx = pickScreenIndex(forAXWindowRect: axFrame, provider: provider)
+        let screenFrameAX = Geometry.axRect(
+            fromCocoaRect: provider.allFrames[screenIdx],
+            primaryHeight: provider.primaryHeight
+        )
+        if isWindowFullscreen(win, screenFrame: screenFrameAX) {
+            notifier.beep()
+            return
+        }
+
+        // Build per-arm objects with the captured window.
+        let mover = AXWindowMover(window: win)
+        let hud = RealHUD(config: config.hud)
+        let machine = ArmedStateMachine(
+            config: config,
+            mover: mover,
+            screenProvider: provider,
+            notifier: notifier,
+            hud: hud
+        )
+        stateMachine = machine
+
+        let tap = EventTapController()
+        tap.start(cancelKeyCode: config.hotkey.cancel.keyCode) { [weak self] key in
+            self?.onKeyInput(key)
+        }
+        eventTap = tap
+
+        machine.arm(target: TargetContext(screenIndex: screenIdx))
+    }
+
+    private func onKeyInput(_ key: KeyInput) {
+        guard let machine = stateMachine else { return }
+        machine.handleKey(key)
+        if !machine.isArmed {
+            eventTap?.stop()
+            eventTap = nil
+            stateMachine = nil
+        }
+    }
+
+    private func onScreenParametersChanged() {
+        stateMachine?.screenParametersChanged()
+        eventTap?.stop()
+        eventTap = nil
+        stateMachine = nil
     }
 
     private func updateMenubarStatus(trusted: Bool) {
