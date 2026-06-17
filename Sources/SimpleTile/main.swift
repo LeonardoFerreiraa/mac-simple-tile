@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SimpleTileCore
 
@@ -52,8 +53,49 @@ case "validate":
     }
 
 case "apply":
-    FileHandle.standardError.write(Data("not yet implemented\n".utf8))
-    exit(1)
+    guard let nStr = args.dropFirst().first, let n = Int(nStr), n >= 1, n <= 9 else {
+        fputs("Usage: mac-simple-tile apply <1-9>\n", stderr)
+        exit(1)
+    }
+    let (cfg, _) = loadConfig()
+    guard let win = focusedWindow() else {
+        print("no focused window")
+        exit(1)
+    }
+    guard let axWinFrame = windowFrame(win) else {
+        fputs("could not read window frame\n", stderr)
+        exit(1)
+    }
+    let provider = RealScreenProvider()
+    let screenIdx = pickScreenIndex(forAXWindowRect: axWinFrame, provider: provider)
+    let screenFrameAX = Geometry.axRect(
+        fromCocoaRect: provider.allFrames[screenIdx],
+        primaryHeight: provider.primaryHeight
+    )
+    if isWindowFullscreen(win, screenFrame: screenFrameAX) {
+        print("focused window is fullscreen")
+        exit(1)
+    }
+    guard let position = cfg.positions[n] else {
+        print("no position \(n)")
+        exit(1)
+    }
+    let cocoaRect = Geometry.cellRect(
+        position: position,
+        grid: cfg.grid,
+        visibleFrame: provider.visibleFrame(screenIndex: screenIdx)
+    )
+    let axRect = Geometry.axRect(fromCocoaRect: cocoaRect, primaryHeight: provider.primaryHeight)
+    let mover = AXWindowMover(window: win)
+    if mover.apply(axRect) {
+        print(
+            "applied: x=\(Int(axRect.minX)) y=\(Int(axRect.minY)) w=\(Int(axRect.width)) h=\(Int(axRect.height))"
+        )
+        exit(0)
+    } else {
+        print("failed: read-back mismatch (window may be fixed-size or reject the move)")
+        exit(1)
+    }
 
 default:
     // No args → would launch the menubar app. Scaffold prints and exits.
