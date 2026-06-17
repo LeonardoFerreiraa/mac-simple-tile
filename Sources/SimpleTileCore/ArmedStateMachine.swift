@@ -14,6 +14,7 @@ public enum KeyInput {
     case other
 }
 
+@MainActor
 public final class ArmedStateMachine {
     private let config: Config
     private let mover: any WindowMover

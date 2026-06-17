@@ -14,6 +14,7 @@ public protocol Notifier {
     func notify(title: String, body: String)
 }
 
+@MainActor
 public protocol HUDController {
     func showArmed(screenIndex: Int)
     func flashError()

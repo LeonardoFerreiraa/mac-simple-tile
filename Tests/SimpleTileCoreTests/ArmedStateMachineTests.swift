@@ -40,10 +40,13 @@ final class FakeNotifier: Notifier {
     func notify(title: String, body: String) { notifications.append((title, body)) }
 }
 
+@MainActor
 final class FakeHUD: HUDController {
     private(set) var showArmedCalls: [Int] = []
     private(set) var flashErrorCount = 0
     private(set) var hideCount = 0
+
+    nonisolated init() {}
 
     func showArmed(screenIndex: Int) { showArmedCalls.append(screenIndex) }
     func flashError() { flashErrorCount += 1 }
@@ -61,6 +64,7 @@ private func makeConfig(positions: [Int: Position] = Config.default.positions) -
     )
 }
 
+@MainActor
 private func makeSUT(
     config: Config = Config.default,
     mover: FakeMover = FakeMover(),
@@ -80,6 +84,7 @@ private func makeSUT(
 // MARK: - Tests
 
 @Suite("ArmedStateMachine")
+@MainActor
 struct ArmedStateMachineTests {
 
     @Test("arm with context sets isArmed and calls showArmed")
