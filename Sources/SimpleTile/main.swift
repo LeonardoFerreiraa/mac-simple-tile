@@ -98,6 +98,9 @@ case "apply":
     }
 
 default:
-    // No args → would launch the menubar app. Scaffold prints and exits.
-    print("mac-simple-tile \(SimpleTileCore.version) (scaffold)")
+    let app = NSApplication.shared
+    app.setActivationPolicy(.accessory)
+    let delegate = AppDelegate()
+    app.delegate = delegate
+    app.run()
 }

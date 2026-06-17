@@ -9,6 +9,7 @@ public protocol ScreenProvider {
     func visibleFrame(screenIndex: Int) -> CGRect
 }
 
+@MainActor
 public protocol Notifier {
     func beep()
     func notify(title: String, body: String)

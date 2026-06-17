@@ -32,6 +32,7 @@ final class FakeScreenProvider: ScreenProvider {
     func visibleFrame(screenIndex: Int) -> CGRect { frame }
 }
 
+@MainActor
 final class FakeNotifier: Notifier {
     private(set) var beepCount = 0
     private(set) var notifications: [(title: String, body: String)] = []
