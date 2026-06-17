@@ -6,7 +6,7 @@ public let shiftKey: UInt32 = 0x0200
 public let optionKey: UInt32 = 0x0800
 public let controlKey: UInt32 = 0x1000
 
-public struct Chord: Equatable {
+public struct Chord: Equatable, Sendable {
     public let keyCode: UInt32
     public let modifiers: UInt32
 
