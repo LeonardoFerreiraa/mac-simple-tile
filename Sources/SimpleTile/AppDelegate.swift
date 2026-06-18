@@ -63,6 +63,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var config: Config = .default
     var configPath: URL?
 
+    private var configWatcher: ConfigWatcher?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let others = NSRunningApplication.runningApplications(withBundleIdentifier: kBundleID)
             .filter { $0 != NSRunningApplication.current }
@@ -169,12 +171,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.onArmHotKey()
         }
 
+        if let path = configPath {
+            let watcher = ConfigWatcher { [weak self] in self?.applyReload() }
+            watcher.start(configPath: path)
+            configWatcher = watcher
+        }
+
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in self?.onScreenParametersChanged() }
+        }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        configWatcher?.stop()
+        configWatcher = nil
+    }
+
+    // Shared reload routine used by both the FSEvents watcher and the menubar action.
+    func applyReload() {
+        let oldHotkey = config.hotkey
+        let (cfg, source) = loadConfig()
+        switch source {
+        case .loaded:
+            let newHotkey = cfg.hotkey
+            config = cfg
+            if newHotkey != oldHotkey {
+                registerArmHotKey(chord: newHotkey.arm, notifier: notifier) { [weak self] in
+                    self?.onArmHotKey()
+                }
+            }
+            notifier.notify(title: "Config reloaded", body: "Settings applied.")
+        case .defaultsWritten:
+            config = cfg
+        case .defaultsFallback(let err, _):
+            notifier.notify(title: "Config reload failed", body: "\(err)")
+        // Keep last-good config — do not assign cfg.
         }
     }
 
@@ -255,11 +290,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func reloadConfigFile() {
-        let (cfg, source) = loadConfig()
-        config = cfg
-        if case .defaultsFallback(let err, _) = source {
-            notifier.notify(title: "Config reload failed", body: "\(err)")
-        }
+        applyReload()
     }
 
     @objc private func openAccessibilitySettings() {
