@@ -1,6 +1,8 @@
-APP     := mac-simple-tile
-BUNDLE  := $(APP).app
-BIN     := .build/release/$(APP)
+APP       := mac-simple-tile
+BUNDLE    := $(APP).app
+BIN       := .build/release/$(APP)
+BUNDLE_ID := br.com.leonardoferreira.mac-simple-tile
+APPDIR    := /Applications
 # Ad-hoc signing identity for dev. Swap to a Developer ID for notarized release.
 SIGN_ID ?= -
 
@@ -16,7 +18,7 @@ TEST_FLAGS := -Xswiftc -F -Xswiftc $(TEST_FW) \
 	-Xlinker -rpath -Xlinker $(TEST_FW) \
 	-Xlinker -rpath -Xlinker $(TEST_LIB)
 
-.PHONY: build test lint format app run release clean
+.PHONY: build test lint format app run install release clean
 
 build:
 	swift build
@@ -46,6 +48,18 @@ app:
 # Build the bundle and launch it (LSUIElement → menubar, no Dock icon).
 run: app
 	open $(BUNDLE)
+
+# Install into /Applications and launch. Quits any running copy, replaces the
+# bundle, and resets the Accessibility grant — ad-hoc re-signing changes the
+# code hash, which orphans the old grant and can leave a stale TCC entry that
+# falsely looks granted. Resetting forces a clean re-prompt on launch.
+install: app
+	-pkill -f "$(APPDIR)/$(APP)" 2>/dev/null || true
+	rm -rf "$(APPDIR)/$(BUNDLE)"
+	cp -r $(BUNDLE) "$(APPDIR)/"
+	-tccutil reset Accessibility $(BUNDLE_ID) 2>/dev/null || true
+	open "$(APPDIR)/$(BUNDLE)"
+	@echo "Installed to $(APPDIR). Grant Accessibility when prompted (menubar → ✓ Active)."
 
 # Placeholder for the eventual Developer ID + notarytool path (deferred).
 release:

@@ -7,13 +7,19 @@ Keyboard-driven window tiler for macOS 13+. No mouse, no GUI, no auto-tiling.
 ## Build & Run
 
 ```sh
-make app
-open mac-simple-tile.app
+make install        # build, copy to /Applications, reset stale AX grant, launch
 ```
 
-On first launch macOS prompts for Accessibility access (required for the event tap and AX window moves). Grant it in **System Settings → Privacy & Security → Accessibility**.
+Or build/run without installing:
 
-> **Note:** ad-hoc signing means macOS may revoke Accessibility trust after a fresh `make app`. If the app shows "⚠ Needs Accessibility" after a rebuild, remove and re-add it in the Accessibility list.
+```sh
+make app            # just build the .app bundle in the repo
+make run            # build + open from the repo
+```
+
+On first launch macOS prompts for Accessibility access (required for the event tap and AX window moves). Grant it in **System Settings → Privacy & Security → Accessibility**; the menubar flips to `✓ Active` within ~1s.
+
+> **Note:** ad-hoc signing means each rebuild changes the code hash and orphans the Accessibility grant. `make install` runs `tccutil reset Accessibility` so you get a clean re-prompt every time, instead of a stale entry that looks granted but does nothing.
 
 ## Subcommands
 
