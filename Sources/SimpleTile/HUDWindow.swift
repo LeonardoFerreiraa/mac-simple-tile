@@ -66,13 +66,22 @@ private final class BorderWindow: NSWindow {
 
     init(screen: NSScreen, borderWidth: CGFloat, color: CGColor) {
         borderView = BorderView(frame: NSRect(origin: .zero, size: screen.frame.size))
+        // Use the 4-arg designated initializer. The 5-arg `…screen:` convenience
+        // initializer re-dispatches to the designated init on this subclass,
+        // which traps (SIGTRAP) because the subclass doesn't implement it.
+        // contentRect is already in global screen coordinates, so passing the
+        // target screen's frame positions the window on that screen.
         super.init(
             contentRect: screen.frame,
             styleMask: .borderless,
             backing: .buffered,
-            defer: false,
-            screen: screen
+            defer: false
         )
+        setFrame(screen.frame, display: false)
+        // NSWindow defaults isReleasedWhenClosed to true; combined with ARC's
+        // own reference that double-frees on close() → EXC_BAD_ACCESS on the
+        // next autorelease-pool drain. Let ARC be the sole owner.
+        isReleasedWhenClosed = false
         backgroundColor = .clear
         isOpaque = false
         hasShadow = false
