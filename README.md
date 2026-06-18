@@ -89,9 +89,17 @@ col    = 6
 row    = 2
 width  = 10
 height = 22
+
+[[positions]]
+key    = 5
+label  = "Maximize"
+col    = 0
+row    = 0
+width  = 20
+height = 26
 ```
 
-The default grid is `20×26`, chosen so the three-column split (30% / 55% / 15%, keys 1–3) and the centered box (key 4) all land on exact cell boundaries.
+The default grid is `20×26`, chosen so the three-column split (30% / 55% / 15%, keys 1–3), the centered box (key 4), and maximize (key 5) all land on exact cell boundaries.
 
 ### Color formats
 

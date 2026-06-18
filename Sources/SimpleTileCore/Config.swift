@@ -153,6 +153,7 @@ extension Config {
                 2: Position(label: "Middle 55%", col: 6, row: 0, width: 11, height: 26),
                 3: Position(label: "Right 15%", col: 17, row: 0, width: 3, height: 26),
                 4: Position(label: "Center box", col: 6, row: 2, width: 10, height: 22),
+                5: Position(label: "Maximize", col: 0, row: 0, width: 20, height: 26),
             ]
         )
     }()
@@ -204,6 +205,14 @@ extension Config {
         row = 2
         width = 10
         height = 22
+
+        [[positions]]
+        key = 5
+        label = "Maximize"
+        col = 0
+        row = 0
+        width = 20
+        height = 26
         """
 
     public static func parse(toml: String) -> Result<Config, ConfigError> {
