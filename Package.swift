@@ -12,14 +12,12 @@ let package = Package(
         .package(url: "https://github.com/LebJe/TOMLKit.git", from: "0.6.0")
     ],
     targets: [
-        // Pure logic: zero system side-effects. May use Foundation/CoreGraphics/
-        // AppKit value types (CGRect, NSColor) but performs NO real AX/tap/hotkey/
-        // window/file calls. All side-effecting APIs live behind protocols.
+
         .target(
             name: "SimpleTileCore",
             dependencies: ["TOMLKit"]
         ),
-        // Thin AppKit/AX/Carbon shell over Core.
+
         .executableTarget(
             name: "SimpleTile",
             dependencies: ["SimpleTileCore"]

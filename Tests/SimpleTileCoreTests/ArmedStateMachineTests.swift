@@ -3,8 +3,6 @@ import Testing
 
 @testable import SimpleTileCore
 
-// MARK: - Fakes
-
 final class FakeMover: WindowMover {
     var result: Bool
     private(set) var applyCalls: [CGRect] = []
@@ -54,8 +52,6 @@ final class FakeHUD: HUDController {
     func hide() { hideCount += 1 }
 }
 
-// MARK: - Helpers
-
 private func makeConfig(positions: [Int: Position] = Config.default.positions) -> Config {
     Config(
         grid: Config.default.grid,
@@ -81,8 +77,6 @@ private func makeSUT(
         hud: hud
     )
 }
-
-// MARK: - Tests
 
 @Suite("ArmedStateMachine")
 @MainActor
@@ -132,7 +126,7 @@ struct ArmedStateMachineTests {
     func numberKeyUndefinedPositionStaysArmed() {
         let mover = FakeMover()
         let hud = FakeHUD()
-        // Config with only positions 1 and 2; 7 is absent
+
         let config = makeConfig(positions: [
             1: Position(label: "Left Half", col: 0, row: 0, width: 6, height: 12),
             2: Position(label: "Right Half", col: 6, row: 0, width: 6, height: 12),

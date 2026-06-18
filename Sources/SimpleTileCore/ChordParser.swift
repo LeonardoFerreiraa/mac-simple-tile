@@ -1,6 +1,5 @@
 import Foundation
 
-// Carbon modifier mask values (mirrors Carbon/Events.h — no Carbon import needed)
 public let cmdKey: UInt32 = 0x0100
 public let shiftKey: UInt32 = 0x0200
 public let optionKey: UInt32 = 0x0800
@@ -24,11 +23,10 @@ public enum ChordParseError: Error, Equatable {
 }
 
 public enum ChordParser {
-    // kVK_ values from HIToolbox/Events.h
+
     public static let keyCodes: [String: UInt32] = {
         var table: [String: UInt32] = [:]
 
-        // Letters (kVK_ANSI_A = 0, etc.)
         let ansiLetters: [(String, UInt32)] = [
             ("a", 0), ("s", 1), ("d", 2), ("f", 3), ("h", 4), ("g", 5),
             ("z", 6), ("x", 7), ("c", 8), ("v", 9), ("b", 11), ("q", 12),
@@ -43,7 +41,6 @@ public enum ChordParser {
             table[name] = code
         }
 
-        // Special keys
         table["tab"] = 48
         table["space"] = 49
         table["delete"] = 51
@@ -52,13 +49,11 @@ public enum ChordParser {
         table["return"] = 36
         table["enter"] = 36
 
-        // Arrow keys
         table["left"] = 123
         table["right"] = 124
         table["down"] = 125
         table["up"] = 126
 
-        // Function keys
         let fKeys: [(String, UInt32)] = [
             ("f1", 122), ("f2", 120), ("f3", 99), ("f4", 118),
             ("f5", 96), ("f6", 97), ("f7", 98), ("f8", 100),

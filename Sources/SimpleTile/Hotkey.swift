@@ -2,21 +2,16 @@ import Carbon
 import Foundation
 import SimpleTileCore
 
-// Module-level nonisolated globals — accessed only on the main thread in practice.
-// nonisolated(unsafe) suppresses Swift 6 actor-isolation checking.
 nonisolated(unsafe) private var _hotKeyRef: EventHotKeyRef?
 nonisolated(unsafe) private var _hotKeyEventRef: EventHandlerRef?
 nonisolated(unsafe) private var _hotKeyFire: (() -> Void)?
 
-// Non-capturing @convention(c) callback for Carbon InstallEventHandler.
 private let _hotKeyCallback: EventHandlerUPP = { _, _, _ -> OSStatus in
-    // Carbon delivers this on the main thread (GetApplicationEventTarget target).
+
     MainActor.assumeIsolated { _hotKeyFire?() }
     return noErr
 }
 
-/// Registers the arm hotkey via Carbon RegisterEventHotKey.
-/// On failure, falls back to the default cmd+alt+space chord.
 @MainActor
 func registerArmHotKey(chord: Chord, notifier: any Notifier, handler: @escaping () -> Void) {
     unregisterArmHotKey()
@@ -26,7 +21,7 @@ func registerArmHotKey(chord: Chord, notifier: any Notifier, handler: @escaping 
         eventClass: OSType(kEventClassKeyboard),
         eventKind: OSType(kEventHotKeyPressed)
     )
-    let hkID = EventHotKeyID(signature: 0x4D53_4954, id: 1)  // 'MSIT'
+    let hkID = EventHotKeyID(signature: 0x4D53_4954, id: 1)
 
     var evtRef: EventHandlerRef?
     let instErr = InstallEventHandler(
@@ -51,8 +46,7 @@ func registerArmHotKey(chord: Chord, notifier: any Notifier, handler: @escaping 
             title: "Hotkey",
             body: "Could not register arm chord — falling back to cmd+alt+space"
         )
-        // Force-unwrap safe: validated constants.
-        // swiftlint:disable:next force_try
+
         let fallback = try! ChordParser.parseChord("cmd+alt+space").get()
         _ = _doRegisterHotKey(chord: fallback, id: hkID)
     }

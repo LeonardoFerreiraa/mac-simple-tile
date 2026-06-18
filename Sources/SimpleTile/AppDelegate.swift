@@ -5,8 +5,6 @@ import Foundation
 import SimpleTileCore
 import UserNotifications
 
-// MARK: - RealNotifier
-
 @MainActor
 public final class RealNotifier: Notifier {
     private var authorized = false
@@ -44,8 +42,6 @@ public final class RealNotifier: Notifier {
     }
 }
 
-// MARK: - AppDelegate
-
 private let kBundleID = "br.com.leonardoferreira.mac-simple-tile"
 
 @MainActor
@@ -55,7 +51,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var openAccessibilityMenuItem: NSMenuItem?
     private var axPollTimer: Timer?
 
-    // Armed-mode state
     private var stateMachine: ArmedStateMachine?
     private var eventTap: EventTapController?
 
@@ -191,7 +186,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         configWatcher = nil
     }
 
-    // Shared reload routine used by both the FSEvents watcher and the menubar action.
     func applyReload() {
         let oldHotkey = config.hotkey
         let (cfg, source) = loadConfig()
@@ -209,14 +203,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             config = cfg
         case .defaultsFallback(let err, _):
             notifier.notify(title: "Config reload failed", body: "\(err)")
-        // Keep last-good config — do not assign cfg.
+
         }
     }
 
     private func onArmHotKey() {
-        // Toggle: disarm if already armed.
+
         if let machine = stateMachine, machine.isArmed {
-            // Passing non-nil target while armed enters the isArmed branch → disarms + hides HUD.
+
             machine.arm(target: TargetContext(screenIndex: 0))
             eventTap?.stop()
             eventTap = nil
@@ -224,7 +218,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        // Resolve the focused window.
         guard let win = focusedWindow(), let axFrame = windowFrame(win) else {
             notifier.beep()
             return
@@ -241,7 +234,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        // Build per-arm objects with the captured window.
         let mover = AXWindowMover(window: win)
         let hud = RealHUD(config: config.hud)
         let machine = ArmedStateMachine(

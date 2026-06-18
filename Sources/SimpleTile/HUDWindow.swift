@@ -2,8 +2,6 @@ import AppKit
 import QuartzCore
 import SimpleTileCore
 
-// MARK: - Border content view
-
 @MainActor
 private final class BorderView: NSView {
     var strokeColor: CGColor = NSColor.systemBlue.cgColor {
@@ -39,8 +37,6 @@ private final class BorderView: NSView {
     }
 }
 
-// MARK: - NSBezierPath → CGPath
-
 extension NSBezierPath {
     fileprivate var cgPath: CGPath {
         let path = CGMutablePath()
@@ -58,19 +54,13 @@ extension NSBezierPath {
     }
 }
 
-// MARK: - BorderWindow
-
 @MainActor
 private final class BorderWindow: NSWindow {
     let borderView: BorderView
 
     init(screen: NSScreen, borderWidth: CGFloat, color: CGColor) {
         borderView = BorderView(frame: NSRect(origin: .zero, size: screen.frame.size))
-        // Use the 4-arg designated initializer. The 5-arg `…screen:` convenience
-        // initializer re-dispatches to the designated init on this subclass,
-        // which traps (SIGTRAP) because the subclass doesn't implement it.
-        // contentRect is already in global screen coordinates, so passing the
-        // target screen's frame positions the window on that screen.
+
         super.init(
             contentRect: screen.frame,
             styleMask: .borderless,
@@ -78,9 +68,7 @@ private final class BorderWindow: NSWindow {
             defer: false
         )
         setFrame(screen.frame, display: false)
-        // NSWindow defaults isReleasedWhenClosed to true; combined with ARC's
-        // own reference that double-frees on close() → EXC_BAD_ACCESS on the
-        // next autorelease-pool drain. Let ARC be the sole owner.
+
         isReleasedWhenClosed = false
         backgroundColor = .clear
         isOpaque = false
@@ -94,8 +82,6 @@ private final class BorderWindow: NSWindow {
         contentView = borderView
     }
 }
-
-// MARK: - RealHUD
 
 @MainActor
 public final class RealHUD: HUDController {

@@ -2,8 +2,6 @@ import CoreServices
 import Foundation
 import SimpleTileCore
 
-// Watches the parent directory of the config file via FSEvents so edits
-// survive editors that use atomic rename-on-save.
 @MainActor
 final class ConfigWatcher {
     private var streamRef: FSEventStreamRef?
@@ -38,7 +36,7 @@ final class ConfigWatcher {
             &ctx,
             [dir.path] as CFArray,
             FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
-            0.1,  // 100 ms kernel latency
+            0.1,
             FSEventStreamCreateFlags(kFSEventStreamCreateFlagNone)
         )
 
@@ -62,7 +60,7 @@ final class ConfigWatcher {
 
     private func scheduleDebounce() {
         debounceTimer?.invalidate()
-        // Extra 50 ms on top of FSEvents 100 ms kernel latency = ~150 ms total coalesce.
+
         debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: false) {
             [weak self] _ in
             MainActor.assumeIsolated { self?.onChange() }

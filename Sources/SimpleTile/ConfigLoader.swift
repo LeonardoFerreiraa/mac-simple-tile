@@ -31,7 +31,6 @@ public func resolveConfigPath() -> (path: URL, existed: Bool) {
         }
     }
 
-    // Default write target: $HOME/.config/mac-simple-tile/config.toml
     let home = URL(fileURLWithPath: NSHomeDirectory())
     return (home.appendingPathComponent(".config/mac-simple-tile/config.toml"), false)
 }
@@ -54,13 +53,12 @@ public func loadConfig() -> (config: Config, source: ConfigSource) {
         }
     }
 
-    // No config exists — write starter file and return defaults
     do {
         let dir = path.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         try Config.defaultTOMLText.write(to: path, atomically: true, encoding: .utf8)
     } catch {
-        // Can't write — still run from defaults, no crash
+
     }
     return (Config.default, .defaultsWritten(path))
 }

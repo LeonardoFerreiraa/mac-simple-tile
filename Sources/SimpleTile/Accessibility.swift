@@ -2,8 +2,6 @@ import AppKit
 import ApplicationServices
 import SimpleTileCore
 
-// MARK: - Focused window
-
 @MainActor
 func focusedWindow() -> AXUIElement? {
     guard let app = NSWorkspace.shared.frontmostApplication else { return nil }
@@ -17,9 +15,6 @@ func focusedWindow() -> AXUIElement? {
     return (ref as! AXUIElement)
 }
 
-// MARK: - Reading AX attributes
-
-/// Returns the window's frame in AX global coordinate space (top-left origin).
 func windowFrame(_ w: AXUIElement) -> CGRect? {
     var posRef: CFTypeRef?
     var sizeRef: CFTypeRef?
@@ -38,8 +33,6 @@ func windowFrame(_ w: AXUIElement) -> CGRect? {
     return CGRect(origin: pt, size: sz)
 }
 
-/// Returns whether the window is fullscreen.
-/// `screenFrame` must be in AX global coordinate space (top-left origin).
 func isWindowFullscreen(_ w: AXUIElement, screenFrame: CGRect) -> Bool {
     var attrRef: CFTypeRef?
     if AXUIElementCopyAttributeValue(w, "AXFullScreen" as CFString, &attrRef) == .success,
@@ -53,13 +46,9 @@ func isWindowFullscreen(_ w: AXUIElement, screenFrame: CGRect) -> Bool {
     return Geometry.isFullscreen(windowFrame: frame, screenFrame: screenFrame)
 }
 
-// MARK: - WindowMover
-
 struct AXWindowMover: WindowMover {
     let window: AXUIElement
 
-    /// Applies `axRect` (AX global top-left coords) via set-pos → set-size → set-pos,
-    /// then reads back and returns true iff both match within 2 pt tolerance.
     func apply(_ axRect: CGRect) -> Bool {
         var pt = CGPoint(x: axRect.minX, y: axRect.minY)
         var sz = CGSize(width: axRect.width, height: axRect.height)
@@ -93,13 +82,9 @@ struct AXWindowMover: WindowMover {
     }
 }
 
-// MARK: - ScreenProvider
-
-/// Snapshot of NSScreen state. Initialise on the main actor; read from any context.
-/// Screen data is captured at init time; `screenParametersChanged` triggers re-arm if layout changes.
 struct RealScreenProvider: ScreenProvider {
     let primaryHeight: CGFloat
-    /// NSScreen.frame values in Cocoa bottom-left coords, used for overlap-based screen picking.
+
     let allFrames: [CGRect]
     private let visibleFrames: [CGRect]
 
@@ -117,10 +102,6 @@ struct RealScreenProvider: ScreenProvider {
     }
 }
 
-// MARK: - Screen picking
-
-/// Returns the index into `provider.allFrames` that best overlaps `axRect`.
-/// `axRect` is in AX global top-left space; converted to Cocoa for overlap comparison.
 func pickScreenIndex(forAXWindowRect axRect: CGRect, provider: RealScreenProvider) -> Int {
     let cocoaY = provider.primaryHeight - (axRect.minY + axRect.height)
     let cocoaRect = CGRect(x: axRect.minX, y: cocoaY, width: axRect.width, height: axRect.height)

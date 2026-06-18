@@ -137,7 +137,7 @@ extension Config {
     }
 
     public static let `default`: Config = {
-        // Force-unwrap is safe: these are validated constants.
+
         let armChord = try! ChordParser.parseChord("cmd+alt+enter").get()
         let cancelChord = try! ChordParser.parseChord("escape").get()
         return Config(
@@ -225,7 +225,6 @@ extension Config {
             return .failure(.parse(message: error.localizedDescription, line: nil))
         }
 
-        // Grid (required)
         guard let gridTable = table["grid"]?.table else {
             return .failure(.gridInvalid("missing [grid] section"))
         }
@@ -255,7 +254,6 @@ extension Config {
         guard margin >= 0 else { return .failure(.gridInvalid("margin must be >= 0")) }
         let grid = GridConfig(cols: cols, rows: rows, gap: gap, margin: margin)
 
-        // HUD (optional section, use defaults for missing fields)
         let hudTable = table["hud"]?.table
         let colorStr = hudTable?["border_color"]?.string ?? "#00BFFF"
         let borderColor: RGBA
@@ -274,7 +272,6 @@ extension Config {
         let fadeMs = hudTable?["fade_ms"]?.int ?? 0
         let hud = HUDConfig(borderColor: borderColor, borderWidth: borderWidth, fadeMs: fadeMs)
 
-        // Hotkey (optional, use defaults for missing fields)
         let hotkeyTable = table["hotkey"]?.table
         let armStr = hotkeyTable?["arm"]?.string ?? "cmd+alt+enter"
         let cancelStr = hotkeyTable?["cancel"]?.string ?? "escape"
@@ -290,7 +287,6 @@ extension Config {
         }
         let hotkey = HotkeyConfig(arm: armChord, cancel: cancelChord)
 
-        // Positions (optional array)
         var positions: [Int: Position] = [:]
         if let posArray = table["positions"]?.array {
             for item in posArray {

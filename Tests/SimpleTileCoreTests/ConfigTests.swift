@@ -2,8 +2,6 @@ import Testing
 
 @testable import SimpleTileCore
 
-// MARK: - Color parsing
-
 @Test func parseColorRGB() throws {
     let rgba = try Config.parseColor("#FFF").get()
     #expect(abs(rgba.r - 1.0) < 0.001)
@@ -64,8 +62,6 @@ import Testing
     }
 }
 
-// MARK: - Default config round-trip
-
 @Test func defaultTOMLTextParsesToDefault() throws {
     let result = Config.parse(toml: Config.defaultTOMLText)
     switch result {
@@ -75,8 +71,6 @@ import Testing
         Issue.record("parse failed: \(err)")
     }
 }
-
-// MARK: - Valid minimal TOML
 
 @Test func parseMinimalValidTOML() throws {
     let toml = """
@@ -101,8 +95,6 @@ import Testing
         Issue.record("unexpected failure: \(err)")
     }
 }
-
-// MARK: - Validation errors
 
 @Test func positionOverflowsGrid() {
     let toml = """
