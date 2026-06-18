@@ -39,7 +39,7 @@ Each row: **action → expected observable result | pass criterion**.
 
 | # | Action | Expected | Pass |
 |---|--------|----------|------|
-| A1 | Focus a normal window; press arm hotkey (`cmd+alt+space`) | Colored border appears on that window's screen | Border visible, mode entered |
+| A1 | Focus a normal window; press arm hotkey (`cmd+alt+enter`) | Colored border appears on that window's screen | Border visible, mode entered |
 | A2 | While armed, press `2` (right half) | Window snaps to right half of screen; border disappears; mode exits | Window at expected position |
 | A3 | Arm again; press `1` (left half) | Window snaps to left half | Correct position, mode exits |
 

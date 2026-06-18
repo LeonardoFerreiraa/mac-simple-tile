@@ -42,10 +42,10 @@ On first run, if no config exists, a starter file is written to `$HOME/.config/m
 
 ```toml
 [grid]
-cols   = 12      # number of columns
-rows   = 12      # number of rows
-gap    = 8       # pixels between adjacent cells
-margin = 8       # pixels inset from all screen edges
+cols   = 20      # number of columns
+rows   = 26      # number of rows
+gap    = 0       # pixels between adjacent cells
+margin = 0       # pixels inset from all screen edges
 
 [hud]
 border_color = "#00BFFF"   # color of the armed-mode border overlay
@@ -53,74 +53,45 @@ border_width = 6           # thickness in pixels
 fade_ms      = 0           # border fade animation duration (0 = instant)
 
 [hotkey]
-arm    = "cmd+alt+space"   # global hotkey to enter armed mode
+arm    = "cmd+alt+enter"   # global hotkey to enter armed mode
 cancel = "escape"          # key to cancel armed mode (bare, no modifiers)
 
-# Positions 1–9: each maps a key to a rectangle in grid coordinates.
+# Positions: each [[positions]] entry maps a key (1–9) to a rectangle.
 # col/row = top-left cell (0-indexed, row 0 = top); width/height = cell span.
-[positions.1]
-label  = "left half"
+[[positions]]
+key    = 1
+label  = "Left 30%"
 col    = 0
 row    = 0
 width  = 6
-height = 12
+height = 26
 
-[positions.2]
-label  = "right half"
+[[positions]]
+key    = 2
+label  = "Middle 55%"
 col    = 6
 row    = 0
-width  = 6
-height = 12
+width  = 11
+height = 26
 
-[positions.3]
-label  = "top half"
-col    = 0
+[[positions]]
+key    = 3
+label  = "Right 15%"
+col    = 17
 row    = 0
-width  = 12
-height = 6
+width  = 3
+height = 26
 
-[positions.4]
-label  = "bottom half"
-col    = 0
-row    = 6
-width  = 12
-height = 6
-
-[positions.5]
-label  = "center"
-col    = 2
+[[positions]]
+key    = 4
+label  = "Center box"
+col    = 6
 row    = 2
-width  = 8
-height = 8
-
-[positions.6]
-label  = "maximize"
-col    = 0
-row    = 0
-width  = 12
-height = 12
-
-[positions.7]
-label  = "top-left quarter"
-col    = 0
-row    = 0
-width  = 6
-height = 6
-
-[positions.8]
-label  = "top-right quarter"
-col    = 6
-row    = 0
-width  = 6
-height = 6
-
-[positions.9]
-label  = "bottom-left quarter"
-col    = 0
-row    = 6
-width  = 6
-height = 6
+width  = 10
+height = 22
 ```
+
+The default grid is `20×26`, chosen so the three-column split (30% / 55% / 15%, keys 1–3) and the centered box (key 4) all land on exact cell boundaries.
 
 ### Color formats
 
@@ -136,7 +107,7 @@ Modifiers (case-insensitive, aliases accepted): `cmd`/`command`/`⌘`, `alt`/`op
 
 Keys: letters, digits, `space`, `return`, `escape`, `tab`, arrow keys (`left`/`right`/`up`/`down`), `f1`–`f12`.
 
-Combine with `+`, e.g. `cmd+alt+space`, `ctrl+shift+f5`.
+Combine with `+`, e.g. `cmd+alt+enter`, `ctrl+shift+f5`.
 
 ## Menubar
 

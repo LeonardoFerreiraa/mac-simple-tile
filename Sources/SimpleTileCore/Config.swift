@@ -138,10 +138,10 @@ extension Config {
 
     public static let `default`: Config = {
         // Force-unwrap is safe: these are validated constants.
-        let armChord = try! ChordParser.parseChord("cmd+alt+space").get()
+        let armChord = try! ChordParser.parseChord("cmd+alt+enter").get()
         let cancelChord = try! ChordParser.parseChord("escape").get()
         return Config(
-            grid: GridConfig(cols: 12, rows: 12, gap: 8, margin: 8),
+            grid: GridConfig(cols: 20, rows: 26, gap: 0, margin: 0),
             hud: HUDConfig(
                 borderColor: RGBA(r: 0, g: Double(0xBF) / 255.0, b: 1.0, a: 1.0),
                 borderWidth: 6,
@@ -149,25 +149,20 @@ extension Config {
             ),
             hotkey: HotkeyConfig(arm: armChord, cancel: cancelChord),
             positions: [
-                1: Position(label: "Left Half", col: 0, row: 0, width: 6, height: 12),
-                2: Position(label: "Right Half", col: 6, row: 0, width: 6, height: 12),
-                3: Position(label: "Top Half", col: 0, row: 0, width: 12, height: 6),
-                4: Position(label: "Bottom Half", col: 0, row: 6, width: 12, height: 6),
-                5: Position(label: "Center", col: 2, row: 2, width: 8, height: 8),
-                6: Position(label: "Maximize", col: 0, row: 0, width: 12, height: 12),
-                7: Position(label: "Top-Left Quarter", col: 0, row: 0, width: 6, height: 6),
-                8: Position(label: "Top-Right Quarter", col: 6, row: 0, width: 6, height: 6),
-                9: Position(label: "Bottom-Left Quarter", col: 0, row: 6, width: 6, height: 6),
+                1: Position(label: "Left 30%", col: 0, row: 0, width: 6, height: 26),
+                2: Position(label: "Middle 55%", col: 6, row: 0, width: 11, height: 26),
+                3: Position(label: "Right 15%", col: 17, row: 0, width: 3, height: 26),
+                4: Position(label: "Center box", col: 6, row: 2, width: 10, height: 22),
             ]
         )
     }()
 
     public static let defaultTOMLText: String = """
         [grid]
-        cols = 12
-        rows = 12
-        gap = 8
-        margin = 8
+        cols = 20
+        rows = 26
+        gap = 0
+        margin = 0
 
         [hud]
         border_color = "#00BFFF"
@@ -175,80 +170,40 @@ extension Config {
         fade_ms = 0
 
         [hotkey]
-        arm = "cmd+alt+space"
+        arm = "cmd+alt+enter"
         cancel = "escape"
 
         [[positions]]
         key = 1
-        label = "Left Half"
+        label = "Left 30%"
         col = 0
         row = 0
         width = 6
-        height = 12
+        height = 26
 
         [[positions]]
         key = 2
-        label = "Right Half"
+        label = "Middle 55%"
         col = 6
         row = 0
-        width = 6
-        height = 12
+        width = 11
+        height = 26
 
         [[positions]]
         key = 3
-        label = "Top Half"
-        col = 0
+        label = "Right 15%"
+        col = 17
         row = 0
-        width = 12
-        height = 6
+        width = 3
+        height = 26
 
         [[positions]]
         key = 4
-        label = "Bottom Half"
-        col = 0
-        row = 6
-        width = 12
-        height = 6
-
-        [[positions]]
-        key = 5
-        label = "Center"
-        col = 2
-        row = 2
-        width = 8
-        height = 8
-
-        [[positions]]
-        key = 6
-        label = "Maximize"
-        col = 0
-        row = 0
-        width = 12
-        height = 12
-
-        [[positions]]
-        key = 7
-        label = "Top-Left Quarter"
-        col = 0
-        row = 0
-        width = 6
-        height = 6
-
-        [[positions]]
-        key = 8
-        label = "Top-Right Quarter"
+        label = "Center box"
         col = 6
-        row = 0
-        width = 6
-        height = 6
-
-        [[positions]]
-        key = 9
-        label = "Bottom-Left Quarter"
-        col = 0
-        row = 6
-        width = 6
-        height = 6
+        row = 2
+        width = 10
+        height = 22
         """
 
     public static func parse(toml: String) -> Result<Config, ConfigError> {
@@ -312,7 +267,7 @@ extension Config {
 
         // Hotkey (optional, use defaults for missing fields)
         let hotkeyTable = table["hotkey"]?.table
-        let armStr = hotkeyTable?["arm"]?.string ?? "cmd+alt+space"
+        let armStr = hotkeyTable?["arm"]?.string ?? "cmd+alt+enter"
         let cancelStr = hotkeyTable?["cancel"]?.string ?? "escape"
         let armChord: Chord
         switch ChordParser.parseChord(armStr) {
