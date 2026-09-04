@@ -150,8 +150,8 @@ extension Config {
             hotkey: HotkeyConfig(arm: armChord, cancel: cancelChord),
             positions: [
                 1: Position(label: "Left 30%", col: 0, row: 0, width: 6, height: 26),
-                2: Position(label: "Middle 55%", col: 6, row: 0, width: 11, height: 26),
-                3: Position(label: "Right 15%", col: 17, row: 0, width: 3, height: 26),
+                2: Position(label: "Middle 50%", col: 6, row: 0, width: 10, height: 26),
+                3: Position(label: "Right 20%", col: 16, row: 0, width: 4, height: 26),
                 4: Position(label: "Center box", col: 6, row: 2, width: 10, height: 22),
                 5: Position(label: "Maximize", col: 0, row: 0, width: 20, height: 26),
             ]
@@ -184,18 +184,18 @@ extension Config {
 
         [[positions]]
         key = 2
-        label = "Middle 55%"
+        label = "Middle 50%"
         col = 6
         row = 0
-        width = 11
+        width = 10
         height = 26
 
         [[positions]]
         key = 3
-        label = "Right 15%"
-        col = 17
+        label = "Right 20%"
+        col = 16
         row = 0
-        width = 3
+        width = 4
         height = 26
 
         [[positions]]
