@@ -4,6 +4,9 @@ import CoreGraphics
 import Foundation
 import SimpleTileCore
 import UserNotifications
+import os
+
+let log = Logger(subsystem: "br.com.leonardoferreira.mac-simple-tile", category: "app")
 
 @MainActor
 public final class RealNotifier: Notifier {
@@ -85,12 +88,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         setupStatusItem()
+        startHotKeyAndWatchers()
         bootstrapAccessibility()
     }
 
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.title = "⬛"
 
         let menu = NSMenu()
 
@@ -137,6 +140,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         item.menu = menu
         statusItem = item
+
+        updateMenubarStatus(trusted: AXIsProcessTrusted())
     }
 
     private func bootstrapAccessibility() {
@@ -161,8 +166,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func onTrusted() {
         updateMenubarStatus(trusted: true)
+    }
 
+    private func startHotKeyAndWatchers() {
+        log.error(
+            "startHotKeyAndWatchers: arm chord keyCode=\(self.config.hotkey.arm.keyCode) modifiers=\(self.config.hotkey.arm.modifiers, format: .hex) trusted=\(AXIsProcessTrusted())"
+        )
         registerArmHotKey(chord: config.hotkey.arm, notifier: notifier) { [weak self] in
+            log.error("hotkey fired")
             self?.onArmHotKey()
         }
 
@@ -208,6 +219,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func onArmHotKey() {
+
+        guard AXIsProcessTrusted() else {
+            updateMenubarStatus(trusted: false)
+            notifier.notify(
+                title: "Needs Accessibility",
+                body:
+                    "Enable mac-simple-tile in System Settings → Privacy & Security → Accessibility."
+            )
+            return
+        }
 
         if let machine = stateMachine, machine.isArmed {
 
@@ -272,6 +293,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func updateMenubarStatus(trusted: Bool) {
+        statusItem?.button?.title = trusted ? "⬛" : "⚠"
+        statusItem?.button?.toolTip =
+            trusted ? "mac-simple-tile — active" : "mac-simple-tile — needs Accessibility"
         statusMenuItem?.title = trusted ? "✓ Active" : "⚠ Needs Accessibility"
         openAccessibilityMenuItem?.isHidden = trusted
     }

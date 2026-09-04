@@ -62,6 +62,9 @@ private func _doRegisterHotKey(chord: Chord, id: EventHotKeyID) -> Bool {
         0,
         &ref
     )
+    log.error(
+        "RegisterEventHotKey keyCode=\(chord.keyCode) modifiers=\(chord.modifiers, format: .hex) err=\(err)"
+    )
     guard err == noErr else { return false }
     _hotKeyRef = ref
     return true
